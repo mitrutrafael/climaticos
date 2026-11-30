@@ -5,8 +5,8 @@ from datetime import date
 from climaticos.config import OUTPUT_COLUMNS, Station
 from climaticos.extract.nasa_power import NasaPowerExtractor, hargreaves_eto
 
-STATION = Station(id=13917, device="DV13917", site="Corteva Passo Fundo",
-                  city="Passo Fundo", state="RS", lat=-28.12846, lon=-52.30285)
+STATION = Station(id=13917, device="DV13917", site="Corteva Coxilha",
+                  city="Coxilha", state="RS", lat=-28.12846, lon=-52.30285)
 
 
 def _payload(**overrides):

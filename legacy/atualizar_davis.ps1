@@ -31,7 +31,7 @@ $BASE = 'https://api.weatherlink.com/v2'
 
 # Estaçõe Davis no Brasil com histórico (assinatura Pro)
 $STATIONS = @(
-  @{ id = 13917; device = 'DV13917'; site = 'Corteva Passo Fundo'; city = 'Passo Fundo'; state = 'RS'; lat = -28.12846; lon = -52.30285 },
+  @{ id = 13917; device = 'DV13917'; site = 'Corteva Coxilha'; city = 'Coxilha'; state = 'RS'; lat = -28.12846; lon = -52.30285 },
   @{ id = 16450; device = 'DV16450'; site = 'Corteva Guarapuava'; city = 'Guarapuava'; state = 'PR'; lat = -25.58853; lon = -51.49284 },
   @{ id = 18648; device = 'DV18648'; site = 'Corteva Ponta Grossa'; city = 'Ponta Grossa'; state = 'PR'; lat = -25.26254; lon = -50.095493 },
   @{ id = 59252; device = 'DV59252'; site = 'Corteva Toledo'; city = 'Toledo'; state = 'PR'; lat = -24.67118; lon = -53.76017 }

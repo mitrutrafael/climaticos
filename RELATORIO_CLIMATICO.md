@@ -20,15 +20,15 @@ Este relatório apresenta a análise dos dados climáticos coletados pelas esta�
 | D009881 | Indianópolis | MG | Sudeste |
 | D006582 | Mogi Mirim | SP | Sudeste |
 | D006917 | Planaltina | DF | Centro-Oeste |
-| D006642 | Ponta Grossa | PR | Sul |
+| D006642 | Guarapuava | PR | Sul |
 | D009878 | Sorriso | MT | Centro-Oeste |
-| D009876 | Ponta Grossa | PR | Sul |
+| D009876 | Guarapuava | PR | Sul |
 
 ### 2.2 Estações Inativas
 
 | ID | Localização | UF | Motivo |
 |----|------------|-----|--------|
-| D006926 | São Luiz Gonzaga | RS | Bateria descarregada (1,8%) |
+| D006926 | Santo Ângelo | RS | Bateria descarregada (1,8%) |
 | D009895 | Cruz Alta | RS | Bateria descarregada (2,4%) |
 
 ---
@@ -40,7 +40,7 @@ Este relatório apresenta a análise dos dados climáticos coletados pelas esta�
 A temperatura média geral no período foi de **22,8°C**, com variação regional expressiva:
 
 - **Mais quente**: Fatima do Sul - MS (25,4°C médio), típico de região tropical
-- **Mais fria**: Ponta Grossa - PR (17,6°C médio), influenciada por frentes frias do Sul
+- **Mais fria**: Guarapuava - PR (17,6°C médio), influenciada por frentes frias do Sul
 - **Maior amplitude diária**: Sorriso - MT (18,0°C entre mín e máx)
 - **Temperatura máxima absoluta registrada**: ~35°C (MS, período de inverno seco)
 - **Temperatura mínima absoluta**: ~8°C (PR, eventos de geada leve)
@@ -57,9 +57,9 @@ A temperatura média geral no período foi de **22,8°C**, com variação region
 | D009881 | Indianópolis MG | ~18 | Esporádico |
 | D006582 | Mogi Mirim SP | ~25 | Escasso |
 | D006917 | Planaltina DF | ~5 | Mínimo (inverno seco) |
-| D006642 | Ponta Grossa PR | ~120 | Frequente |
+| D006642 | Guarapuava PR | ~120 | Frequente |
 | D009878 | Sorriso MT | ~12 | Seco |
-| D009876 | Ponta Grossa PR | ~118 | Frequente |
+| D009876 | Guarapuava PR | ~118 | Frequente |
 
 **Observação**: O DF e MT apresentaram precipitação muito baixa (< 15 mm no período), característico do inverno seco do Cerrado.
 
@@ -80,12 +80,12 @@ O VPD é um indicador crítico de estresse hídrico das plantas:
 **Resultados**:
 - Média geral: **1,4 kPa** (estresse moderado)
 - Maior VPD médio: DF — Planaltina (~2,1 kPa — estresse severo, inverno seco)
-- Menor VPD médio: PR — Ponta Grossa (~0,8 kPa — condições favoráveis)
+- Menor VPD médio: PR — Guarapuava (~0,8 kPa — condições favoráveis)
 
 ### 3.5 Velocidade do Vento
 
 - Média geral: **1,2 m/s** (ventos fracos a moderados)
-- Maior velocidade média: Ponta Grossa PR (~1,8 m/s)
+- Maior velocidade média: Guarapuava PR (~1,8 m/s)
 - Ventos predominantes: NW, W, WSW no Centro-Oeste; variável no Sul
 
 ---

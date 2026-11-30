@@ -76,17 +76,17 @@ O pipeline segue o padrão **extract → transform → load**, com os CSVs servi
 | D009881 | BH Indianopolis | Indianópolis | MG | ✅ Ativa |
 | D006582 | BW Mogi Mirim | Mogi Mirim | SP | ✅ Ativa |
 | D006917 | BC Planaltina | Planaltina | DF | ✅ Ativa |
-| D006926 | PC Sao Luiz Gonzaga | São Luiz Gonzaga | RS | ⚠️ Inativa (bateria) |
-| D006642 | BL Ponta Grossa | Ponta Grossa | PR | ✅ Ativa |
+| D006926 | PC Santo Ângelo | Santo Ângelo | RS | ⚠️ Inativa (bateria) |
+| D006642 | BL Guarapuava | Guarapuava | PR | ✅ Ativa |
 | D009895 | PC Cruz Alta | Cruz Alta | RS | ⚠️ Inativa (bateria) |
 | D009878 | BM Sorriso | Sorriso | MT | ✅ Ativa |
-| D009876 | Corteva GPB BL | Ponta Grossa | PR | ✅ Ativa |
+| D009876 | Corteva GPB BL | Guarapuava | PR | ✅ Ativa |
 
 ### Davis (WeatherLink)
 
 | Dispositivo | Site | Cidade | UF | Status |
 |-------------|------|--------|----|--------|
-| DV13917 | Corteva Passo Fundo | Passo Fundo | RS | ✅ Ativa |
+| DV13917 | Corteva Coxilha | Coxilha | RS | ✅ Ativa |
 | DV16450 | Corteva Guarapuava | Guarapuava | PR | ✅ Ativa |
 | DV18648 | Corteva Ponta Grossa | Ponta Grossa | PR | ✅ Ativa |
 | DV59252 | Corteva Toledo | Toledo | PR | ✅ Ativa |
