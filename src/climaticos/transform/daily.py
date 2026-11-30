@@ -17,6 +17,7 @@ from .units import (
     inches_to_mm,
     mph_to_ms,
     round1,
+    to_float,
     w_m2_to_mj_day,
 )
 
@@ -120,7 +121,10 @@ def aggregate_davis_records(records: Iterable[dict[str, Any]], min_hours: int = 
         t_min = round1(min(t_min_values)) if t_min_values else None
         rh_mean = round1(_mean(rh))
         precip = round1(sum(_rain_mm(r) for r in group))
-        et = round1(sum(inches_to_mm(r.get("et")) or 0 for r in group))
+        # soma em polegadas e converte uma vez: arredondar cada intervalo (~0,05 mm
+        # em registros de 15 min) para 0,1 mm zerava ou dobrava cada parcela
+        et_in = [v for v in (to_float(r.get("et")) for r in group) if v is not None]
+        et = inches_to_mm(sum(et_in)) if et_in else 0.0
         wind = round1(_mean(mph_to_ms(r.get("wind_speed_avg")) for r in group))
         wind_hi = [mph_to_ms(r.get("wind_speed_hi")) for r in group if r.get("wind_speed_hi") is not None]
         wind_lo = [mph_to_ms(r.get("wind_speed_avg")) for r in group if r.get("wind_speed_avg") is not None]

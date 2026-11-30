@@ -6,8 +6,8 @@ from climaticos.config import Station
 from climaticos.extract.davis import DavisExtractor
 from climaticos.transform.daily import aggregate_davis_records
 
-STATION = Station(id=13917, device="DV13917", site="Corteva Passo Fundo",
-                  city="Passo Fundo", state="RS", lat=-28.1, lon=-52.3)
+STATION = Station(id=13917, device="DV13917", site="Corteva Coxilha",
+                  city="Coxilha", state="RS", lat=-28.1, lon=-52.3)
 TZ = -10800  # UTC-3
 HOUR = 3600
 
@@ -22,8 +22,8 @@ class HourlyClient:
     def __init__(self):
         self.windows = []
 
-    def get_json(self, url, headers=None):
-        params = dict(p.split("=") for p in url.split("?")[1].split("&"))
+    def get_json(self, url, headers=None, params=None):
+        assert "?" not in url, "a chave da API não pode ir na URL"
         since, until = int(params["start-timestamp"]), int(params["end-timestamp"])
         self.windows.append((since, until))
         data = [

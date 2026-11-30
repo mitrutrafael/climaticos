@@ -162,9 +162,10 @@ class Pipeline:
             nasa_total=_count(self.nasa_path),
         )
         logger.info(
-            "Pipeline concluído: Arable +%d (total %d) | Davis +%d (total %d)",
+            "Pipeline concluído: Arable +%d (total %d) | Davis +%d (total %d) | NASA +%d (total %d)",
             result.arable_rows, result.arable_total,
             result.davis_rows, result.davis_total,
+            result.nasa_rows, result.nasa_total,
         )
         return result
 

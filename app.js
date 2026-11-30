@@ -117,12 +117,18 @@ async function loadFromCSV(toastMsg = '📊 Dados carregados do pipeline ETL.') 
     showToast(toastMsg);
   } catch (e) {
     console.error('Falha ao carregar CSVs:', e);
-    const overlay = document.getElementById('loadingOverlay');
-    if (overlay) {
-      overlay.innerHTML =
-        '<div style="text-align:center"><div style="font-size:2rem;margin-bottom:12px">⚠️</div><div>Não foi possível carregar os dados.<br>Verifique sua conexão ou execute o pipeline ETL.</div></div>';
+    if (rawData.length) {
+      // Recarga falhou mas já há dados na tela: mantém o dashboard e só avisa
+      setLoadingState(false);
+      showToast('⚠️ Não foi possível atualizar os dados. Exibindo a última versão carregada.');
+    } else {
+      // Sem dados: mantém o overlay com a mensagem de erro (antes era removido logo em seguida)
+      const overlay = document.getElementById('loadingOverlay');
+      if (overlay) {
+        overlay.innerHTML =
+          '<div style="text-align:center"><div style="font-size:2rem;margin-bottom:12px">⚠️</div><div>Não foi possível carregar os dados.<br>Verifique sua conexão ou execute o pipeline ETL.</div></div>';
+      }
     }
-    setLoadingState(false);
   } finally {
     loading = false;
   }
@@ -144,8 +150,9 @@ function setLoadingState(loading, msg = '') {
         <div id="loadingMsg" style="font-size:0.9rem;color:#8b9ab0">${msg}</div>`;
       document.body.appendChild(overlay);
     } else {
-      const msgEl = document.getElementById('loadingMsg');
-      if (msgEl) msgEl.textContent = msg;
+      // Overlay pode estar com a mensagem de erro de uma tentativa anterior: restaura o spinner
+      overlay.innerHTML = '<div class="spinner"></div><div id="loadingMsg" style="font-size:0.9rem;color:#8b9ab0"></div>';
+      document.getElementById('loadingMsg').textContent = msg;
     }
   } else {
     if (overlay) overlay.remove();
@@ -393,7 +400,12 @@ function updateKPIs() {
   document.getElementById('kpi-temp-val').textContent   = fmt(toUnit(avg(d,'tair_mean'))) + ' ' + u;
   document.getElementById('kpi-temp-range').textContent = `Máx ${fmt(toUnit(maxVal(d,'tair_max')))} · Mín ${fmt(toUnit(minVal(d,'tair_min')))} ${u}`;
   document.getElementById('kpi-rh-val').textContent     = fmt(avg(d,'rh_mean'),0) + ' %';
-  document.getElementById('kpi-precip-val').textContent = fmt(sum(d,'precip'),0) + ' mm';
+  // Chuva acumulada = soma das médias diárias entre estações (como o GDU).
+  // Somar todas as linhas multiplicava o total pelo número de estações.
+  const precipDaily = aggregateByDate(d, 'precip').filter(v => v != null);
+  document.getElementById('kpi-precip-val').textContent = fmt(precipDaily.reduce((a, b) => a + b, 0), 0) + ' mm';
+  const precipSub = document.getElementById('kpi-precip-sub');
+  if (precipSub) precipSub.textContent = stations.length > 1 ? 'Período · média regional' : 'Período selecionado';
   document.getElementById('kpi-et-val').textContent     = fmt(avg(d,'et')) + ' mm/dia';
   // Vento — média geral, mínima e máxima (rajada) do período
   document.getElementById('kpi-wind-val').textContent   = fmt(avg(d,'wind_speed'));
@@ -562,11 +574,12 @@ function renderTempChart() {
 
 function renderPrecipChart() {
   const labels = getDateLabels(filteredData);
-  const precip = aggregateByDate(filteredData, 'precip', 'sum');
+  // média entre estações (com uma estação = o valor dela); somar inflava pelo nº de estações
+  const precip = aggregateByDate(filteredData, 'precip');
   makeBarChart('chartPrecip', labels, [{ label:'Precipitação (mm)', data:precip,
     backgroundColor: precip.map(v => v > 0 ? 'rgba(56,189,248,0.75)' : 'rgba(56,189,248,0.15)'),
     borderColor:'#38bdf8', borderWidth:1, borderRadius:3 },
-    ...nasaSeries(labels, 'precip', 'Precipitação (mm)', { fn: 'sum', type: 'line' })]);
+    ...nasaSeries(labels, 'precip', 'Precipitação (mm)', { type: 'line' })]);
 }
 
 function renderRHChart() {
@@ -599,7 +612,8 @@ function renderSWDWChart() {
 
 function renderCompareChart() {
   const stations = [...new Set(filteredData.map(r => r.device))].sort();
-  const labels   = stations.map(s => { const i = filteredData.find(r=>r.device===s); return `${s}\n${i.city}`; });
+  // array = rótulo em duas linhas (o Chart.js não quebra em '\n')
+  const labels   = stations.map(s => { const i = filteredData.find(r=>r.device===s); return [s, i.city || '']; });
   const means    = stations.map(s => toUnit(avg(filteredData.filter(r=>r.device===s),'tair_mean')));
   const datasets = [{ label:`T. Média (${tempUnitLabel()})`, data:means,
     backgroundColor: stations.map((_,i)=>PALETTE[i%PALETTE.length]+'99'),
@@ -819,17 +833,28 @@ function renderNasaTable() {
   stations.forEach(s => {
     const d = stBy.get(s);
     const n = nasaBy.get(s) || [];
-    const nasaDates = new Set(n.map(r => r.date));
-    // chuva: soma só nos dias em que as duas fontes têm valor
-    const both = key => d.filter(r => nasaDates.has(r.date) && toNum(r[key]) != null);
-    const precipRows = both('precip');
-    const precipDates = new Set(precipRows.map(r => r.date));
-    const pSt = precipRows.length ? sum(precipRows, 'precip') : null;
-    const pNa = precipRows.length ? sum(n.filter(r => precipDates.has(r.date)), 'precip') : null;
-    const tSt = toUnit(avg(d, 'tair_mean')), tNa = toUnit(avg(n, 'tair_mean'));
-    const sSt = avg(d, 'swdw'), sNa = avg(n, 'swdw');
-    const wSt = avg(d, 'wind_speed'), wNa = avg(n, 'wind_speed');
-    const eSt = avg(d, 'et'), eNa = avg(n, 'et');
+    const nasaByDate = new Map(n.map(r => [r.date, r]));
+    // Cada variável só nos dias em que AS DUAS fontes têm valor (a NASA publica
+    // chuva com ~3 dias e radiação com ~7 dias de atraso)
+    const paired = key => {
+      const st = [], na = [];
+      d.forEach(r => {
+        const m = nasaByDate.get(r.date);
+        if (m && toNum(r[key]) != null && toNum(m[key]) != null) { st.push(r); na.push(m); }
+      });
+      return [st, na];
+    };
+    const [pStRows, pNaRows] = paired('precip');
+    const pSt = pStRows.length ? sum(pStRows, 'precip') : null;
+    const pNa = pNaRows.length ? sum(pNaRows, 'precip') : null;
+    const pairAvg = (key, conv = v => v) => {
+      const [st, na] = paired(key);
+      return [conv(avg(st, key)), conv(avg(na, key))];
+    };
+    const [tSt, tNa] = pairAvg('tair_mean', toUnit);
+    const [sSt, sNa] = pairAvg('swdw');
+    const [wSt, wNa] = pairAvg('wind_speed');
+    const [eSt, eNa] = pairAvg('et');
     const pair = (a, b, dec = 1) => `<td>${fmt(a, dec)} / ${fmt(b, dec)}</td>`;
     const row = document.createElement('tr');
     row.innerHTML = `

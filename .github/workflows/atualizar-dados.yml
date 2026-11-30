@@ -57,10 +57,10 @@ jobs:
           args=(--log-level INFO)
           if [ -n "$START" ]; then
             args+=(--start "$START")
-            if [ -n "$END" ]; then args+=(--end "$END"); fi
           else
             args+=(--days 30)
           fi
+          if [ -n "$END" ]; then args+=(--end "$END"); fi
           case "$SOURCE" in
             arable) args+=(--arable-only) ;;
             davis)  args+=(--davis-only) ;;

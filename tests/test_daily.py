@@ -8,8 +8,8 @@ from climaticos.transform.daily import aggregate_davis_records
 def _rec(device="DV13917", day="2026-07-01 12:00:00", **overrides):
     base = {
         "device": device,
-        "site": "Corteva Passo Fundo",
-        "city": "Passo Fundo",
+        "site": "Corteva Coxilha",
+        "city": "Coxilha",
         "state": "RS",
         "ts": int(pd.Timestamp("2026-07-01T12:00:00+00:00").timestamp()),
         "tz_offset": -10800,
@@ -94,3 +94,11 @@ class TestAggregation:
             "wind_speed_min", "wind_dir",
             "vpd", "swdw", "ndvi", "lat", "lon",
         ]
+
+def test_et_summed_before_rounding():
+    # 96 intervalos de 15 min × 0,002 in = 0,192 in = 4,9 mm. Arredondar cada parcela
+    # (0,0508 mm → 0,1) dava 9,6 mm; com 0,001 in (0,0254 → 0,0) dava 0.
+    recs = [_rec(et=0.002) for _ in range(96)]
+    assert aggregate_davis_records(recs).iloc[0]["et"] == 4.9
+    recs = [_rec(et=0.001) for _ in range(96)]
+    assert aggregate_davis_records(recs).iloc[0]["et"] == 2.4

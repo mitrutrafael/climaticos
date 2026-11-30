@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from climaticos.config import OUTPUT_COLUMNS, Station
+from climaticos.config import ARABLE_STATIONS, OUTPUT_COLUMNS, Station
 from climaticos.extract.arable import ArableExtractor
 
 STATION = Station(id=0, device="D006582", site="BW Mogi Mirim", city="Mogi Mirim", state="SP")
@@ -65,3 +65,15 @@ class TestArableWindows:
         assert df["date"].min() == "2024-08-21"
         assert df["date"].max() == "2026-10-13"
         assert len(df) == (date(2026, 10, 13) - date(2024, 8, 21)).days + 1
+
+
+def test_items_without_time_are_skipped_and_coords_fallback():
+    class Client:
+        def get_json(self, url, headers=None, params=None):
+            return [{"meant": 20.0}, {"time": "2026-07-01T00:00:00Z", "meant": 21.0}]
+
+    station = ARABLE_STATIONS[0]
+    rows = ArableExtractor("k", (station,), "https://x", client=Client()).fetch_station(
+        station, date(2026, 7, 1), date(2026, 7, 1))
+    assert [r["date"] for r in rows] == ["2026-07-01"]
+    assert (rows[0]["lat"], rows[0]["lon"]) == (station.lat, station.lon)

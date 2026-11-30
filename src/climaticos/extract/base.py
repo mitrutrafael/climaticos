@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+import re
 import time
 from typing import Any, Self
 
@@ -13,6 +14,12 @@ from ..logging_setup import get_logger
 logger = get_logger("extract.base")
 
 _RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+_SECRET_PARAM = re.compile(r"((?:api[-_]?key|secret|token)=)[^&\s)'\"]+", re.IGNORECASE)
+
+
+def _redact(text: str) -> str:
+    """Mascara chaves de API em query strings (ex.: mensagens de exceção do ``requests``)."""
+    return _SECRET_PARAM.sub(r"\1***", text)
 
 
 class ApiError(RuntimeError):
@@ -70,11 +77,14 @@ class ResilientClient:
                 last_error = exc
                 logger.warning(
                     "Falha de rede em %s (tentativa %d/%d): %s",
-                    url, attempt, self.max_retries, exc,
+                    url, attempt, self.max_retries, _redact(str(exc)),
                 )
                 if attempt < self.max_retries:
                     self._sleep(attempt)
-        raise ApiError(f"Falha ao acessar {url} após {self.max_retries} tentativas") from last_error
+        # ``from None``: a exceção original traz a URL com a query (chave da API) no traceback
+        raise ApiError(
+            f"Falha ao acessar {url} após {self.max_retries} tentativas: {_redact(str(last_error))}"
+        ) from None
 
     def _sleep(self, attempt: int) -> None:
         """Atraso com backoff exponencial e jitter aleatório."""

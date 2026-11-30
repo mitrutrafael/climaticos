@@ -30,12 +30,12 @@ PARAMETERS = (
 )
 # FAO-56, eq. 47: u2 = uz · 4,87 / ln(67,8·z − 5,42), com z = 10 m
 WIND_10M_TO_2M = 4.87 / math.log(67.8 * 10 - 5.42)
+SOURCE_SITE_PREFIX = "NASA POWER · "
 
 
 def wind_10m_to_2m(speed: float | None) -> float | None:
     """Converte velocidade do vento de 10 m para 2 m (perfil logarítmico FAO-56)."""
     return round1(speed * WIND_10M_TO_2M) if speed is not None else None
-SOURCE_SITE_PREFIX = "NASA POWER · "
 
 
 def hargreaves_eto(t_mean: Any, t_max: Any, t_min: Any, ra_mj: Any) -> float | None:

@@ -94,6 +94,9 @@ class ArableExtractor:
         for item in items:
             if not isinstance(item, dict):
                 continue
+            day = (item.get("time") or "").split("T")[0]
+            if not day:
+                continue  # sem data não há como fazer o upsert por device+date
             mean_rh = item.get("mean_rh")
             rh = round(float(mean_rh) * 100, 1) if mean_rh is not None else None
             rows.append(
@@ -102,7 +105,7 @@ class ArableExtractor:
                     "site": station.site,
                     "city": station.city,
                     "state": station.state,
-                    "date": (item.get("time") or "").split("T")[0],
+                    "date": day,
                     "tair_mean": item.get("meant"),
                     "tair_max": item.get("maxt"),
                     "tair_min": item.get("mint"),
@@ -116,8 +119,9 @@ class ArableExtractor:
                     "vpd": item.get("vpd"),
                     "swdw": item.get("swdw"),
                     "ndvi": item.get("ndvi"),
-                    "lat": item.get("lat"),
-                    "lon": item.get("long"),
+                    # GPS do aparelho; na falta, a coordenada do catálogo
+                    "lat": item.get("lat") if item.get("lat") is not None else station.lat,
+                    "lon": item.get("long") if item.get("long") is not None else station.lon,
                 }
             )
 

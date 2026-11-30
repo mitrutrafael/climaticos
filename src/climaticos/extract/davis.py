@@ -58,13 +58,10 @@ class DavisExtractor:
 
     def _fetch_chunk(self, station: Station, since: int, until: int) -> list[dict[str, Any]]:
         """Chama o endpoint ``/historic`` para uma janela e retorna os registros brutos."""
-        url = (
-            f"{self.base_url}/historic/{station.id}"
-            f"?api-key={self.api_key}"
-            f"&start-timestamp={since}"
-            f"&end-timestamp={until}"
-        )
-        payload = self.client.get_json(url, headers=self._headers())
+        # chave em ``params`` (não na URL): a URL aparece em mensagens de erro e logs
+        url = f"{self.base_url}/historic/{station.id}"
+        params = {"api-key": self.api_key, "start-timestamp": since, "end-timestamp": until}
+        payload = self.client.get_json(url, headers=self._headers(), params=params)
         records: list[dict[str, Any]] = []
         for sensor in payload.get("sensors", []) or []:
             lsid = sensor.get("lsid")

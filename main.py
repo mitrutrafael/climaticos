@@ -67,6 +67,10 @@ def main(argv: list[str] | None = None) -> int:
         logger.error(exc)
         return 1
 
+    if args.days is not None and args.days <= 0:
+        logger.error("--days deve ser positivo (recebido %d)", args.days)
+        return 1
+
     if args.start:
         start = args.start
         end = args.end or datetime.now(UTC).date()
@@ -75,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
             return 1
     else:
         start, end = default_date_range(days=args.days)
+        if args.end:  # --end sem --start: janela de --days dias terminando em --end
+            start, end = args.end - (end - start), args.end
         logger.info("Período padrão: %s a %s (%d dias)", start, end, (end - start).days)
 
     try:
